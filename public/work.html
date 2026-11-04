@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上班鼓励器</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        /* 数字变动平滑过渡感 */
+        .number-font {
+            font-variant-numeric: tabular-nums;
+        }
+        /* 自定义微光脉冲与呼吸效果 */
+        @keyframes subtle-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.95; transform: scale(1.005); }
+        }
+        .pulse-card {
+            animation: subtle-pulse 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- 主卡片容器 (模仿桌面小组件样式) -->
+    <div class="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-white/60 p-6 transition-all duration-300 hover:shadow-2xl">
+        
+        <!-- 标题 -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-black text-slate-800 tracking-wide flex items-center justify-center gap-2">
+                <i class="fa-solid fa-briefcase text-indigo-500"></i>
+                上班鼓励器
+            </h1>
+            <p id="current-date" class="text-xs text-slate-400 mt-1 font-medium"></p>
+        </div>
+
+        <!-- 表单输入区域 -->
+        <div class="space-y-4">
+            <!-- 上班时间 -->
+            <div class="flex items-center justify-between bg-slate-50/80 p-2.5 rounded-2xl border border-slate-100 focus-within:border-indigo-400 focus-within:bg-white transition-all">
+                <label for="startTime" class="text-sm font-semibold text-slate-600 pl-2 flex items-center gap-2">
+                    <span>上班:</span>
+                </label>
+                <div class="relative flex items-center">
+                    <input type="time" id="startTime" value="09:00" 
+                           class="bg-transparent text-slate-800 font-bold text-center outline-none cursor-pointer text-base">
+                </div>
+            </div>
+
+            <!-- 下班时间 -->
+            <div class="flex items-center justify-between bg-slate-50/80 p-2.5 rounded-2xl border border-slate-100 focus-within:border-indigo-400 focus-within:bg-white transition-all">
+                <label for="endTime" class="text-sm font-semibold text-slate-600 pl-2 flex items-center gap-2">
+                    <span>下班:</span>
+                </label>
+                <div class="relative flex items-center">
+                    <input type="time" id="endTime" value="18:00" 
+                           class="bg-transparent text-slate-800 font-bold text-center outline-none cursor-pointer text-base">
+                </div>
+            </div>
+
+            <!-- 日薪 -->
+            <div class="flex items-center justify-between bg-slate-50/80 p-2.5 rounded-2xl border border-slate-100 focus-within:border-indigo-400 focus-within:bg-white transition-all">
+                <label for="dailySalary" class="text-sm font-semibold text-slate-600 pl-2 flex items-center gap-2">
+                    <span>日薪:</span>
+                </label>
+                <div class="flex items-center gap-1 pr-2">
+                    <input type="number" id="dailySalary" value="200" min="0" step="10"
+                           class="w-24 bg-transparent text-right text-slate-800 font-bold outline-none text-base">
+                    <span class="text-sm font-semibold text-slate-500">元</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态及数据展示区域 -->
+        <div class="mt-6 pt-5 border-t border-slate-100 text-center space-y-4">
+            
+            <!-- 已赚金额展示 -->
+            <div class="bg-indigo-50/60 rounded-2xl p-4 border border-indigo-100/80">
+                <div class="text-xs font-medium text-indigo-500 mb-1">今日累计薪酬</div>
+                <div class="text-3xl font-extrabold text-indigo-600 number-font tracking-tight">
+                    已赚: <span id="earnedAmount" class="text-indigo-700">0.00</span> <span class="text-lg">元</span>
+                </div>
+            </div>
+
+            <!-- 距离下班倒计时 -->
+            <div class="flex items-center justify-center gap-2 text-slate-700 font-bold text-lg">
+                <i class="fa-regular fa-clock text-indigo-500"></i>
+                <span>距离下班:</span>
+                <span id="remainingMinutes" class="text-indigo-600 text-xl font-extrabold number-font">0</span>
+                <span>分钟</span>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="space-y-1.5">
+                <div class="flex justify-between text-xs text-slate-500 font-medium px-1">
+                    <span>打工进度</span>
+                    <span id="progressPercent" class="font-bold text-indigo-600">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/50">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 鼓励提示标语 -->
+            <div id="encouragementMsg" class="text-xs text-slate-400 font-medium italic pt-1">
+                加油，每一分钟都在为自己赚钱！
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 获取 DOM 元素
+        const startTimeInput = document.getElementById('startTime');
+        const endTimeInput = document.getElementById('endTime');
+        const dailySalaryInput = document.getElementById('dailySalary');
+        
+        const earnedAmountEl = document.getElementById('earnedAmount');
+        const remainingMinutesEl = document.getElementById('remainingMinutes');
+        const progressBarEl = document.getElementById('progressBar');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const encouragementMsgEl = document.getElementById('encouragementMsg');
+        const currentDateEl = document.getElementById('current-date');
+
+        // 初始化日期显示
+        function updateDateDisplay() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            currentDateEl.textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // 加载 LocalStorage 数据
+        function loadSettings() {
+            const savedStart = localStorage.getItem('work_start_time');
+            const savedEnd = localStorage.getItem('work_end_time');
+            const savedSalary = localStorage.getItem('work_daily_salary');
+
+            if (savedStart) startTimeInput.value = savedStart;
+            if (savedEnd) endTimeInput.value = savedEnd;
+            if (savedSalary) dailySalaryInput.value = savedSalary;
+        }
+
+        // 保存设置到 LocalStorage
+        function saveSettings() {
+            localStorage.setItem('work_start_time', startTimeInput.value);
+            localStorage.setItem('work_end_time', endTimeInput.value);
+            localStorage.setItem('work_daily_salary', dailySalaryInput.value);
+        }
+
+        // 将 "HH:MM" 时间字符串转换为当天的 Date 对象
+        function getTimeAsDate(timeStr, baseDate) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            const date = new Date(baseDate);
+            date.setHours(hours, minutes, 0, 0);
+            return date;
+        }
+
+        // 核心计算逻辑
+        function calculate() {
+            const now = new Date();
+            const startTime = getTimeAsDate(startTimeInput.value, now);
+            const endTime = getTimeAsDate(endTimeInput.value, now);
+            const dailySalary = parseFloat(dailySalaryInput.value) || 0;
+
+            // 如果结束时间小于等于开始时间，默认下班为次日（兼容跨夜班，或提示）
+            if (endTime <= startTime) {
+                endTime.setDate(endTime.getDate() + 1);
+            }
+
+            const totalDurationMs = endTime - startTime; // 工作总毫秒数
+            const totalMinutes = Math.max(1, Math.ceil(totalDurationMs / (1000 * 60)));
+
+            let earned = 0;
+            let remainingMinutes = 0;
+            let progress = 0;
+            let msg = "";
+
+            if (now < startTime) {
+                // 还未上班
+                earned = 0;
+                remainingMinutes = totalMinutes;
+                progress = 0;
+                msg = "还没到上班时间，准备好迎接新的一天吧！";
+            } else if (now >= endTime) {
+                // 已经下班
+                earned = dailySalary;
+                remainingMinutes = 0;
+                progress = 100;
+                msg = "🎉 已经下班啦！享受属于你的自由时光吧！";
+            } else {
+                // 工作进行中
+                const elapsedMs = now - startTime;
+                progress = Math.min(100, Math.max(0, (elapsedMs / totalDurationMs) * 100));
+                
+                // 按毫秒精确计算已赚金额
+                earned = (elapsedMs / totalDurationMs) * dailySalary;
+                
+                // 计算剩余分钟数 (向上取整)
+                const remainingMs = endTime - now;
+                remainingMinutes = Math.max(0, Math.ceil(remainingMs / (1000 * 60)));
+
+                // 动态鼓励语
+                if (progress < 25) {
+                    msg = "☀️ 刚开始工作，喝杯水提提神吧！";
+                } else if (progress < 50) {
+                    msg = "☕ 进度过半前夕，加油摸鱼...啊不，加油工作！";
+                } else if (progress < 75) {
+                    msg = "🚀 已经过了一大半，胜利就在眼前！";
+                } else {
+                    msg = "🏁 准备收拾东西，马上就可以下班啦！";
+                }
+            }
+
+            // 更新 UI 界面
+            earnedAmountEl.textContent = earned.toFixed(2);
+            remainingMinutesEl.textContent = remainingMinutes;
+            progressBarEl.style.width = `${progress.toFixed(1)}%`;
+            progressPercentEl.textContent = `${progress.toFixed(1)}%`;
+            encouragementMsgEl.textContent = msg;
+        }
+
+        // 事件监听
+        [startTimeInput, endTimeInput, dailySalaryInput].forEach(input => {
+            input.addEventListener('change', () => {
+                saveSettings();
+                calculate();
+            });
+            input.addEventListener('input', calculate);
+        });
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDateDisplay();
+            loadSettings();
+            calculate();
+            
+            // 每秒刷一次，保证秒级精确过渡
+            setInterval(calculate, 1000);
+        });
+    </script>
+</body>
+</html>
