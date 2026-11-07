@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Love Journey 💕 我们的恋爱时光</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Serif SC', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-accent {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(168, 85, 247, 0.15));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            box-shadow: 0 20px 50px rgba(244, 63, 94, 0.2);
+        }
+        .text-glow {
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.6), 0 0 40px rgba(244, 63, 94, 0.3);
+        }
+        .pulse-heart {
+            animation: pulseHeart 1.5s infinite ease-in-out;
+        }
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+        /* Canvas background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 旋转唱片音乐按钮动画 */
+        .spin-slow {
+            animation: spin 5s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center py-8 px-4 relative">
+
+    <!-- 动态星空与心形粒子背景 Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 右上角悬浮音乐控制按钮 -->
+    <div id="musicBtn" class="fixed top-5 right-5 z-50 p-3 rounded-full glass-card border border-rose-500/30 text-rose-300 cursor-pointer shadow-xl transition-all duration-300 active:scale-90 flex items-center justify-center">
+        <svg id="musicIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+    </div>
+
+    <!-- 音频标签（引用同级目录下的 music.mp3） -->
+    <audio id="bgm" loop preload="auto" src="music.mp3"></audio>
+
+    <!-- 顶栏：标题与徽章 -->
+    <header class="w-full max-w-md text-center space-y-3 z-10 pt-2">
+        <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full glass-card border border-rose-500/30 text-rose-300 text-xs font-medium tracking-widest uppercase shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span>Since April 1, 2024</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-pink-400 to-purple-400 text-glow font-serif">
+            我们的恋爱时光
+        </h1>
+        <p class="text-xs sm:text-sm text-gray-400 tracking-wide">
+            每一个有你的日子，都是星河灿烂的限定浪漫 ✨
+        </p>
+    </header>
+
+    <!-- 主体内容区域 -->
+    <main class="w-full max-w-md my-6 space-y-6 z-10">
+
+        <!-- 模块一：在一起总时间卡片 -->
+        <div class="glass-card-accent rounded-3xl p-6 text-center relative overflow-hidden transition-all duration-300">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="flex justify-center items-center space-x-2 mb-3">
+                <span class="text-rose-400 text-xl pulse-heart">❤️</span>
+                <h2 class="text-sm font-semibold tracking-wider uppercase text-rose-200/90">我们已经在一起</h2>
+            </div>
+
+            <!-- 天数大字展示 -->
+            <div class="my-2">
+                <span id="elapsed-days" class="text-6xl sm:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-100 to-pink-300 tracking-tight">0</span>
+                <span class="text-lg font-medium text-rose-300 ml-1">天</span>
+            </div>
+
+            <!-- 时分秒实时跳动 -->
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10 text-center">
+                <div class="bg-black/25 rounded-xl p-2.5 backdrop-blur-sm">
+                    <div id="elapsed-hours" class="text-xl sm:text-2xl font-bold text-white font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-0.5 uppercase tracking-wider">小时</div>
+                </div>
+                <div class="bg-black/25 rounded-xl p-2.5 backdrop-blur-sm">
+                    <div id="elapsed-mins" class="text-xl sm:text-2xl font-bold text-white font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-0.5 uppercase tracking-wider">分钟</div>
+                </div>
+                <div class="bg-black/25 rounded-xl p-2.5 backdrop-blur-sm">
+                    <div id="elapsed-secs" class="text-xl sm:text-2xl font-bold text-rose-300 font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-0.5 uppercase tracking-wider">秒</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块二：1000天纪念日倒计时卡片 -->
+        <div class="glass-card rounded-3xl p-6 text-center relative overflow-hidden">
+            <div class="flex justify-center items-center space-x-2 mb-3">
+                <span class="text-purple-400 text-lg">✨</span>
+                <h3 id="countdown-title" class="text-sm font-semibold tracking-wider uppercase text-purple-200/90">距离 1000 天纪念日</h3>
+            </div>
+            <p class="text-xs text-purple-300/80 mb-4">目标日期：2026年12月26日</p>
+
+            <div class="grid grid-cols-4 gap-2">
+                <div class="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+                    <div id="countdown-days" class="text-2xl sm:text-3xl font-bold text-white font-mono">0</div>
+                    <div class="text-[10px] text-gray-400 mt-1 uppercase">天</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+                    <div id="countdown-hours" class="text-xl sm:text-2xl font-bold text-white font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-1 uppercase">时</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+                    <div id="countdown-mins" class="text-xl sm:text-2xl font-bold text-white font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-1 uppercase">分</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+                    <div id="countdown-secs" class="text-xl sm:text-2xl font-bold text-pink-300 font-mono">00</div>
+                    <div class="text-[10px] text-gray-400 mt-1 uppercase">秒</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 互动浪漫按钮 -->
+        <div class="text-center">
+            <button id="loveBtn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 text-white font-semibold shadow-lg shadow-rose-500/25 active:scale-95 transition-all duration-200 flex items-center justify-center space-x-2 text-sm">
+                <span>💌 点击接收今日份浪漫告白</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- 底部寄语 -->
+    <footer class="w-full max-w-md text-center space-y-2 z-10 text-xs text-gray-400">
+        <p class="italic text-gray-300">“每一秒有你的陪伴，都是余生最好的时光。”</p>
+        <p class="text-[10px] text-gray-500">Made with Endless Love For You</p>
+    </footer>
+
+    <!-- 浪漫告白弹窗 -->
+    <div id="loveModal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-card rounded-3xl p-6 max-w-xs w-full text-center space-y-4 border border-rose-500/30 transform scale-95 transition-transform duration-300" id="modalContent">
+            <div class="w-12 h-12 mx-auto bg-rose-500/20 rounded-full flex items-center justify-center text-2xl pulse-heart">
+                💖
+            </div>
+            <h4 class="text-lg font-bold text-rose-300 font-serif">来自专属男友的密语</h4>
+            <p id="loveQuoteText" class="text-xs text-gray-300 leading-relaxed">
+                “世界很大，我的眼里只有你；人海再拥挤，我的心也始终为你停留。期待和你的每一个明天。”
+            </p>
+            <button id="closeModal" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors">
+                收下这份爱意 ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript 逻辑 -->
+    <script>
+        // 1. 核心时间计算[cite: 4]
+        const startDate = new Date('2024-04-01T00:00:00');
+        const targetDate = new Date('2026-12-26T00:00:00'); // 1000天纪念日[cite: 4]
+
+        function updateTimers() {
+            const now = new Date();
+
+            // 计算已在一起时间[cite: 4]
+            const elapsed = now - startDate;
+            if (elapsed > 0) {
+                const diffDays = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+                const diffHours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+                const diffMins = Math.floor((elapsed / 1000 / 60) % 60);
+                const diffSecs = Math.floor((elapsed / 1000) % 60);
+
+                document.getElementById('elapsed-days').innerText = diffDays;
+                document.getElementById('elapsed-hours').innerText = String(diffHours).padStart(2, '0');
+                document.getElementById('elapsed-mins').innerText = String(diffMins).padStart(2, '0');
+                document.getElementById('elapsed-secs').innerText = String(diffSecs).padStart(2, '0');
+            }
+
+            // 计算距离 1000 天倒计时[cite: 4]
+            const left = targetDate - now;
+            if (left > 0) {
+                const cDays = Math.floor(left / (1000 * 60 * 60 * 24));
+                const cHours = Math.floor((left / (1000 * 60 * 60)) % 24);
+                const cMins = Math.floor((left / 1000 / 60) % 60);
+                const cSecs = Math.floor((left / 1000) % 60);
+
+                document.getElementById('countdown-days').innerText = cDays;
+                document.getElementById('countdown-hours').innerText = String(cHours).padStart(2, '0');
+                document.getElementById('countdown-mins').innerText = String(cMins).padStart(2, '0');
+                document.getElementById('countdown-secs').innerText = String(cSecs).padStart(2, '0');
+            } else {
+                document.getElementById('countdown-title').innerText = "我们已经顺利到达 1000 天啦！🎉";
+            }
+        }
+
+        setInterval(updateTimers, 1000);
+        updateTimers();
+
+        // 2. 音频控制逻辑
+        const audio = document.getElementById('bgm');
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        let isMusicPlayed = false;
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    musicBtn.classList.add('spin-slow', 'border-rose-400', 'shadow-rose-500/40');
+                }).catch(err => console.log("Audio play deferred: ", err));
+            } else {
+                audio.pause();
+                musicBtn.classList.remove('spin-slow', 'border-rose-400', 'shadow-rose-500/40');
+            }
+        }
+
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleAudio();
+        });
+
+        // 突破 iOS/微信移动端限制，首次点击屏幕自动触发播放
+        function triggerFirstPlay() {
+            if (!isMusicPlayed && audio.paused) {
+                audio.play().then(() => {
+                    musicBtn.classList.add('spin-slow', 'border-rose-400', 'shadow-rose-500/40');
+                    isMusicPlayed = true;
+                }).catch(() => {});
+            }
+        }
+        document.addEventListener('click', triggerFirstPlay);
+        document.addEventListener('touchstart', triggerFirstPlay);
+
+        // 3. Canvas 背景粒子特效 (星空 + 飘落心形)[cite: 4]
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const stars = [];
+        for (let i = 0; i < 60; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.5 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.01 + 0.005
+            });
+        }
+
+        const floatingHearts = [];
+        for (let i = 0; i < 15; i++) {
+            floatingHearts.push({
+                x: Math.random() * canvas.width,
+                y: canvas.height + Math.random() * 200,
+                size: Math.random() * 10 + 8,
+                speedY: Math.random() * 0.8 + 0.4,
+                opacity: Math.random() * 0.5 + 0.2,
+                swing: Math.random() * 2 - 1,
+                angle: Math.random() * Math.PI * 2
+            });
+        }
+
+        function drawHeart(x, y, size, opacity) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.translate(x, y);
+            ctx.scale(size / 15, size / 15);
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = '#f43f5e';
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-5, -5, -10, 5, 0, 12);
+            ctx.bezierCurveTo(10, 5, 5, -5, 0, 0);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.2) star.speed = -star.speed;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            floatingHearts.forEach(heart => {
+                heart.y -= heart.speedY;
+                heart.angle += 0.03;
+                let currentX = heart.x + Math.sin(heart.angle) * 15;
+
+                if (heart.y < -20) {
+                    heart.y = canvas.height + 20;
+                    heart.x = Math.random() * canvas.width;
+                }
+
+                drawHeart(currentX, heart.y, heart.size, heart.opacity);
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // 4. 浪漫弹窗交互[cite: 4]
+        const loveBtn = document.getElementById('loveBtn');
+        const loveModal = document.getElementById('loveModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+        const loveQuoteText = document.getElementById('loveQuoteText');
+
+        const quotes = [
+            "“爱需要勇气，去相信会在一起。期待和你的每一个明天。”",
+            "“世界很大，我的眼里只有你；人海再拥挤，我的心也始终为你停留。”",
+            "“从 2024 年 4 月 1 日开始，我的余生多了一个闪闪发光的你。”",
+            "“想把所有的温柔和浪漫，都毫无保留地留给你。”"
+        ];
+
+        loveBtn.addEventListener('click', () => {
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            loveQuoteText.innerText = randomQuote;
+            loveModal.classList.remove('opacity-0', 'pointer-events-none');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+        });
+
+        closeModal.addEventListener('click', () => {
+            loveModal.classList.add('opacity-0', 'pointer-events-none');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+        });
+    </script>
+</body>
+</html>
